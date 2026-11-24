@@ -72,6 +72,41 @@
 
 @media(max-width:900px){.public-layout{grid-template-columns:1fr}.public-cart{position:static}.public-page{padding:14px}.public-intro{padding:17px;align-items:flex-start;flex-direction:column}}
 @media(max-width:520px){.public-top{padding:13px}.public-page .top{align-items:center}.public-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.public-product{min-height:100px!important;padding:12px!important}.public-menu-panel,.public-cart{padding:15px}.public-cart .item{padding:10px}.public-category-grid button{font-size:12px;padding:9px 11px}}
+
+/* FOOD public menu contrast and spacing repair */
+.public-page{color:#edf3ff}
+.public-top{background:#111a2e;border-color:#2a3b58;color:#eef3ff;box-shadow:0 12px 34px #0003}
+.public-top .brand{color:#f4f7ff}.public-top .muted{color:#9eacc3}
+.public-top .pill{background:#1b2a43;border-color:#354967;color:#c7d7f2}
+.public-intro{background:linear-gradient(115deg,#172b49,#111b2e 72%,#101827);border-color:#2c4569;color:#f3f6ff}
+.public-intro p{color:#b2c0d5}
+.public-intro .pill{background:#1e3558;color:#c9ddff;border-color:#385b8c}
+.public-menu-panel,.public-cart{background:#111a2d;border-color:#2a3b56;color:#edf3ff;box-shadow:0 14px 38px #0003}
+.public-menu-panel h2,.public-cart h2{color:#f2f6ff}
+.public-category-grid button{background:#192741;border-color:#344967;color:#c9d6e9}
+.public-category-grid button:not(.secondary){background:#326bc7;border-color:#477ed4;color:#fff}
+.public-product{background:linear-gradient(145deg,#1a2a44,#121e32)!important;border-color:#304563!important;color:#f2f6ff!important;box-shadow:0 5px 16px #0002}
+.public-product:hover{background:linear-gradient(145deg,#203554,#15243b)!important;border-color:#6b9ce9!important;box-shadow:0 12px 25px #0004}
+.public-product b{display:block;min-height:40px;color:#f4f7ff;line-height:1.45}
+.public-product .price{margin-top:14px;padding-top:10px;border-top:1px solid #30415c;color:#a9c7ff;font-size:14px}
+.public-product .price:after{background:#263e61;color:#c6dcff}
+.public-cart .item{background:#192741;border-color:#30435f;color:#f1f5fc}
+.public-cart .item .muted{color:#a6b5cc}
+.public-cart .field label{color:#c3cfe1}
+.public-cart .field input,.public-cart .field select{background:#0c1527;color:#f1f5ff;border-color:#354866;color-scheme:dark}
+.public-cart .field input::placeholder{color:#7f91ac}
+.public-cart .field input:focus,.public-cart .field select:focus{border-color:#76a5f2;box-shadow:0 0 0 3px #4d85d522}
+.public-cart .total-line{border-top-color:#2a3b55;color:#e5edfa}
+.public-cart .total-line strong{color:#a9c7ff}
+.public-cart .hint{color:#9cabc1}
+.public-table-lock{background:#192f4d;border-color:#3b5e8d;color:#d6e6ff}
+.public-table-lock .table-icon{background:#29476f;color:#e2eeff}
+.public-table-lock span{color:#b2c8e8}
+.public-cart .empty,.public-menu-panel .empty{background:#16243a;border-color:#344967;color:#aebbd0}
+.public-form-error{background:#3a202b;color:#ffb4bf;border-color:#754352}
+.public-submit{background:#3474d4;color:#fff}
+@media(max-width:520px){.public-product b{min-height:36px}.public-product .price{margin-top:11px}}
+
 </style></head><body><div id="app"></div><div id="modal" class="modal"><div class="modalbox" id="modalbox"></div></div>
 <script>
 const KEY='food_control_demo_v3';
