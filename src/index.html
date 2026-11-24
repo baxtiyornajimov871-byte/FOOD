@@ -10,6 +10,7 @@ const blank={admins:[],restaurants:[],currentAdmin:null};
 let db;try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){};if(!db||!Array.isArray(db.admins)||!Array.isArray(db.restaurants))db={admins:[],restaurants:[],currentAdmin:null};
 function save(){localStorage.setItem(KEY,JSON.stringify(db))}
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const callArg=v=>JSON.stringify(String(v??''));
 function id(){return Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4)}
 function go(path){location.hash=path}
 function path(){return location.hash.slice(1)||'/'}
@@ -204,13 +205,13 @@ function customerDisplay(code){
 }
 
 
-let publicCart={};
+let publicCart={},publicMenuCache={};
 function publicOrder(code){
  let r=db.restaurants.find(x=>x.staffCode===code);
  if(!r){
   try{
    const raw=location.hash.split('?menu=')[1],menu=raw?JSON.parse(decodeURIComponent(raw)):null;
-   if(menu&&Array.isArray(menu.categories)&&Array.isArray(menu.products))r={id:'shared-'+code,staffCode:code,name:menu.name||'Restoran',categories:menu.categories,products:menu.products,categoryWorkflows:{},stations:[],orders:[]};
+   if(menu&&Array.isArray(menu.categories)&&Array.isArray(menu.products)){r={id:'shared-'+code,staffCode:code,name:menu.name||'Restoran',categories:menu.categories,products:menu.products,categoryWorkflows:{},stations:[],orders:[]};publicMenuCache[r.id]=r;}
   }catch(e){}
  }
  if(!r){$('#app').innerHTML='<div class="shell"><div class="empty">Menyu havolasi yaroqsiz yoki menyu ma’lumotlari topilmadi. Restoran egasidan yangi havola so‘rang.</div></div>';return}
@@ -223,7 +224,7 @@ function publicOrder(code){
  $('#publicOrderForm').onsubmit=e=>{e.preventDefault();publicSubmit(r,code,new FormData(e.target))};
 }
 function publicSelectCategory(rid,cid,code){(publicCart[rid]||(publicCart[rid]={items:[]})).categoryId=cid;publicOrder(code)}
-function publicAdd(rid,pid,code){const r=restaurant(rid),p=r.products.find(x=>x.id===pid);if(!p)return;const c=publicCart[rid]||(publicCart[rid]={items:[]}),x=c.items.find(z=>z.productId===pid);if(x)x.qty++;else c.items.push({productId:p.id,name:p.name,price:+p.price||0,categoryId:p.categoryId,qty:1});publicOrder(code)}
+function publicAdd(rid,pid,code){const r=restaurant(rid)||publicMenuCache[rid],p=r?.products.find(x=>x.id===pid);if(!r||!p)return;const c=publicCart[rid]||(publicCart[rid]={items:[]}),x=c.items.find(z=>z.productId===pid);if(x)x.qty++;else c.items.push({productId:p.id,name:p.name,price:+p.price||0,categoryId:p.categoryId,qty:1});publicOrder(code)}
 function publicQty(rid,i,d,code){const a=publicCart[rid]?.items||[];if(!a[i])return;a[i].qty+=d;if(a[i].qty<=0)a.splice(i,1);publicOrder(code)}
 function publicSubmit(r,code,form){
  const cart=publicCart[r.id]?.items||[];if(!cart.length)return;
