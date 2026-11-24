@@ -113,9 +113,8 @@ function staffWorkspace(r,s,code){
  stationScreen(r,s,code);
 }
 function staffTop(r,s,code,caption){
- return '<div class="top"><div class="brand"><div class="logo">F</div><div>FOOD <div class="muted small">'+esc(r.name)+' · '+esc(caption)+'</div></div></div><div class="right"><span class="muted small">'+esc(s.name)+'</span><button class="secondary" onclick="go(\\'/staff/'+code+'\\')">Chiqish</button></div></div>';
+ return '<div class="top"><div class="brand"><div class="logo">F</div><div>FOOD <div class="muted small">'+esc(r.name)+' · '+esc(caption)+'</div></div></div><div class="right"><span class="muted small">'+esc(s.name)+'</span><button class="secondary" onclick="go('+callArg('/staff/'+code)+')">Chiqish</button></div></div>';
 }
-function callArg(v){return JSON.stringify(String(v))}
 function stationScreen(r,s,code){
  const st=r.stations.find(x=>x.id===s.stationId),orders=ensureOrders(r),stationName=st?.name||'Ish turkumi',stationKey='station:'+s.stationId,tasks=[];
  orders.forEach(o=>(o.items||[]).forEach((it,idx)=>{
