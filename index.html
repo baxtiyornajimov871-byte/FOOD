@@ -252,8 +252,8 @@ function publicOrder(code){
  const cartHtml=cart.map((x,i)=>'<div class="item"><div><b>'+esc(x.name)+'</b><div class="muted small">'+x.price.toLocaleString('uz-UZ')+' so‘m</div></div><div class="row"><button class="secondary" onclick="publicQty('+callArg(r.id)+','+i+',-1,'+callArg(code)+')">−</button><b>'+x.qty+'</b><button class="secondary" onclick="publicQty('+callArg(r.id)+','+i+',1,'+callArg(code)+')">+</button></div></div>').join('')||'<div class="empty">Hali mahsulot tanlanmagan.</div>';
  $('#app').innerHTML='<div class="shell public-page"><div class="top public-top"><div class="brand"><div class="logo">F</div><div>FOOD<div class="muted small">'+esc(r.name)+' · Onlayn buyurtma</div></div></div><span class="pill good">Mijozlar uchun</span></div><section class="public-intro"><div><h1>Sevimli taomingizni tanlang</h1><p>Menyuni ko‘ring, buyurtmangizni shakllantiring va bizga yuboring.</p></div><span class="pill">Onlayn menyu</span></section><div class="public-layout"><main class="public-menu-panel"><h2>Menyu turkumlari</h2><div class="public-category-grid">'+(categoryHtml||'<div class="empty">Menyu hozircha kiritilmagan.</div>')+'</div><h2 style="margin-top:24px">'+esc(cats.find(c=>c.id===active)?.name||'Mahsulotlar')+'</h2><div class="public-products">'+productHtml.replaceAll('class="ghost"','class="ghost public-product"').replaceAll('<span class="muted small">','<span class="price">')+'</div></main><aside class="public-cart"><h2>Sizning buyurtmangiz</h2><div class="list">'+cartHtml+'</div><div class="divider"></div><div class="total-line"><b>Jami</b><strong>'+total.toLocaleString('uz-UZ')+' so‘m</strong></div><form id="publicOrderForm"><div class="field"><label>Ismingiz</label><input name="customerName" required maxlength="60" autocomplete="name" placeholder="Masalan, Ali Valiyev"></div><div class="field"><label>Telefon raqami <span class="muted">(ixtiyoriy)</span></label><input name="phone" type="tel" inputmode="numeric" maxlength="12" autocomplete="tel-national" placeholder="998901234567"></div><div id="publicFormError" class="public-form-error" role="alert"></div><button class="full public-submit" '+(!cart.length?'disabled':'')+'>Buyurtma berish</button><p class="hint">Ism maydoniga faqat harflar va bo‘sh joy, telefon maydoniga esa faqat raqam kiriting.</p></form></aside></div></div>';
  const customerNameInput=$('#publicOrderForm [name="customerName"]'),phoneInput=$('#publicOrderForm [name="phone"]');
- customerNameInput.addEventListener('input',()=>{customerNameInput.value=customerNameInput.value.replace(/[^\\p{L} ]/gu,'').replace(/ {2,}/g,' ').replace(/^ /,'')});
- phoneInput.addEventListener('input',()=>{phoneInput.value=phoneInput.value.replace(/\\D/g,'').slice(0,12)});
+ customerNameInput.addEventListener('input',()=>{customerNameInput.value=customerNameInput.value.replace(/[^\p{L} ]/gu,'').replace(/ {2,}/g,' ').replace(/^ /,'')});
+ phoneInput.addEventListener('input',()=>{phoneInput.value=phoneInput.value.replace(/\D/g,'').slice(0,12)});
  $('#publicOrderForm').onsubmit=e=>{e.preventDefault();publicSubmit(r,code,new FormData(e.target))};
 }
 function publicSelectCategory(rid,cid,code){(publicCart[rid]||(publicCart[rid]={items:[]})).categoryId=cid;publicOrder(code)}
@@ -261,12 +261,12 @@ function publicAdd(rid,pid,code){const r=restaurant(rid)||publicMenuCache[rid],p
 function publicQty(rid,i,d,code){const a=publicCart[rid]?.items||[];if(!a[i])return;a[i].qty+=d;if(a[i].qty<=0)a.splice(i,1);publicOrder(code)}
 function publicSubmit(r,code,form){
  const cart=publicCart[r.id]?.items||[];if(!cart.length)return;
- const customerName=String(form.get('customerName')||'').trim().replace(/\\s+/g,' ');
- const phone=String(form.get('phone')||'').replace(/\\D/g,'').slice(0,12);
- const nameOk=/^\\p{L}+(?: +\\p{L}+)*$/u.test(customerName);
+ const customerName=String(form.get('customerName')||'').trim().replace(/\s+/g,' ');
+ const phone=String(form.get('phone')||'').replace(/\D/g,'').slice(0,12);
+ const nameOk=/^\p{L}+(?: +\p{L}+)*$/u.test(customerName);
  const error=$('#publicFormError');
  if(!nameOk){if(error){error.textContent='Ismda faqat harflar va so‘zlar orasida bitta bo‘sh joy bo‘lishi mumkin.';error.classList.add('show')}return}
- if(String(form.get('phone')||'').trim()&&!/^\\d{9,12}$/.test(phone)){if(error){error.textContent='Telefon raqamini 9–12 ta raqam bilan kiriting. Harf va belgilar mumkin emas.';error.classList.add('show')}return}
+ if(String(form.get('phone')||'').trim()&&!/^\d{9,12}$/.test(phone)){if(error){error.textContent='Telefon raqamini 9–12 ta raqam bilan kiriting. Harf va belgilar mumkin emas.';error.classList.add('show')}return}
  const items=cart.map(x=>{const stages=workflowStages(r,x.categoryId);return {...x,stageIndex:0,started:false,done:stages.length===0}});
  const orders=ensureOrders(r),order={id:id(),number:'#'+String(orders.length+1).padStart(3,'0'),createdAt:new Date().toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'}),customerName,phone,source:'online',items,total:cart.reduce((n,x)=>n+x.price*x.qty,0)};
  orders.unshift(order);publicCart[r.id]={items:[],categoryId:r.categories[0]?.id};save();alert('Buyurtmangiz qabul qilindi. Raqami: '+order.number);publicOrder(code);
