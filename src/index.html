@@ -289,6 +289,30 @@ body:has(.public-page){background:#f4f0e8!important;color:#29352e}
  .public-intro{background:linear-gradient(125deg,#243f32,#365542)}
 }
 
+
+/* FOOD product hover — keep the card light and calm */
+.public-product,
+.public-product:hover,
+.public-product:focus-visible{
+ background:#fffdf8!important;
+ color:#29352e!important;
+}
+.public-product:hover{
+ transform:translateY(-2px);
+ border-color:#b6c9ad!important;
+ box-shadow:0 8px 18px #293b3010!important;
+}
+.public-product:hover b{color:#29352e!important}
+.public-product:hover .price{color:#284638!important}
+.public-product:hover .public-product-add{
+ background:#365b43!important;
+ color:#fff!important;
+}
+.public-product:active{
+ transform:translateY(0);
+ box-shadow:0 3px 9px #293b300c!important;
+}
+
 </style></head><body><div id="app"></div><div id="modal" class="modal"><div class="modalbox" id="modalbox"></div></div>
 <script>
 const KEY='food_control_demo_v3';
