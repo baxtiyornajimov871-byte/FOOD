@@ -36,9 +36,14 @@
 </style></head><body><div id="app"></div><div id="modal" class="modal"><div class="modalbox" id="modalbox"></div></div>
 <script>
 const KEY='food_control_demo_v3';
+const FOOD_API='https://oikatdzzjafpvlbpbezq.supabase.co/functions/v1/food-api';
+const FOOD_API_KEY='sb_publishable_yidZLFVmJ9mgm5WfX7BsTg_WP1azPM7';
+let apiToken=sessionStorage.getItem('food_api_token')||'',apiRevision=0,syncQueue=Promise.resolve();
+async function api(action,payload={}){const res=await fetch(FOOD_API,{method:'POST',headers:{'Content-Type':'application/json','apikey':FOOD_API_KEY},body:JSON.stringify({action,...payload})});let out={};try{out=await res.json()}catch(e){}if(!res.ok)throw new Error(out.error||'Server bilan bog‘lanishda xatolik.');return out}
+function setApiSession(token){apiToken=token||'';if(apiToken)sessionStorage.setItem('food_api_token',apiToken);else sessionStorage.removeItem('food_api_token')}
 const blank={admins:[],restaurants:[],currentAdmin:null};
 let db;try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){};if(!db||!Array.isArray(db.admins)||!Array.isArray(db.restaurants))db={admins:[],restaurants:[],currentAdmin:null};
-function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));if(apiToken){const snapshot=JSON.parse(JSON.stringify(db)),token=apiToken;syncQueue=syncQueue.then(()=>api('save-state',{token,state:snapshot})).catch(e=>{console.error('FOOD sinxronlash:',e);});}}
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const callArg=v=>"'"+String(v??'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r/g,'\\r').replace(/\n/g,'\\n')+"'";
 function id(){return Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4)}
@@ -50,9 +55,9 @@ function modal(title,body,fn){$('#modalbox').innerHTML='<div class="headrow"><h2
 function closeModal(){$('#modal').classList.remove('show')}
 function input(label,name,value='',type='text'){return '<div class="field"><label>'+label+'</label><input name="'+name+'" type="'+type+'" value="'+esc(value)+'" required></div>'}
 function shell(title,sub,content,nav,active){return '<div class="shell"><div class="top"><div class="brand"><div class="logo">F</div><div>FOOD <div class="muted small" style="font-weight:500">Restoran boshqaruv platformasi</div></div></div><div class="right"><span class="muted small">'+(sub||'')+'</span><button class="secondary" onclick="logout()">Chiqish</button></div></div><div class="layout"><aside class="card side">'+nav+'</aside><main class="main"><div class="headrow"><div><h1>'+title+'</h1></div></div>'+content+'</main></div></div>'}
-function logout(){db.currentAdmin=null;save();go('/admin')}
+function logout(){db.currentAdmin=null;setApiSession('');sessionStorage.removeItem('food_staff_session');save();go('/admin')}
 function rootLogin(kind){let superMode=kind==='super';$('#app').innerHTML='<div class="shell"><div class="top"><div class="brand"><div class="logo">F</div>FOOD</div><span class="pill">SINOV MUHITI</span></div><div class="login-wrap"><div class="card login"><div class="pill">'+(superMode?'YOPIQ KIRISH':'RESTORAN ADMINLARI')+'</div><h1>'+(superMode?'Super Admin':'Admin kirish')+'</h1><p class="muted">'+(superMode?'Platforma egasi uchun alohida boshqaruv oynasi.':'Super Admin bergan login va parol orqali kiring.')+'</p><form id="loginform">'+input('Login','login',superMode?'admin':'')+input('Parol','password','','password')+'<button class="full">Kirish</button></form><div id="err" class="hint" style="color:#ff9ba8"></div><div class="divider"></div><p class="hint">'+(superMode?'Demo kirish: admin / FOOD-Admin-2026':'Admin akkauntini Super Admin yaratadi. Bu sahifa barcha restoran adminlari uchun umumiy.')+'</p><button class="ghost full" onclick="go(\''+(superMode?'/admin':'/super-admin')+'\')">'+(superMode?'Admin kirishiga o‘tish':'Super Admin kirishiga o‘tish')+'</button></div></div></div>';
-$('#loginform').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),u=f.get('login'),p=f.get('password');if(superMode){if(u==='admin'&&p==='FOOD-Admin-2026'){go('/super');return}}else{let a=db.admins.find(x=>x.login===u&&x.password===p&&!x.paused);if(a){db.currentAdmin=a.id;save();go('/owner');return}}$('#err').textContent='Login yoki parol noto‘g‘ri, yoki hisob vaqtincha to‘xtatilgan.';}
+$('#loginform').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target),u=f.get('login'),p=f.get('password');const submit=e.target.querySelector('button');submit.disabled=true;try{const out=await api('login',{kind:superMode?'super':'admin',login:u,password:p,clientState:superMode?db:undefined});setApiSession(out.token);db=out.state;apiRevision=0;localStorage.setItem(KEY,JSON.stringify(db));go(superMode?'/super':'/owner')}catch(err){$('#err').textContent=err.message||'Kirish amalga oshmadi.'}finally{submit.disabled=false}};
 }
 function superNav(active){return ['Boshqaruv|/super','Adminlar|/super/admins','Restoranlar|/super/restaurants'].map(x=>{let [n,p]=x.split('|');return '<button class="'+(active===p?'active':'')+'" onclick="go(\''+p+'\')">'+n+'</button>'}).join('')}
 function superHome(){let nav=superNav('/super');let content='<div class="grid"><div class="card stat"><span class="muted">Adminlar</span><b>'+db.admins.length+'</b></div><div class="card stat"><span class="muted">Restoranlar</span><b>'+db.restaurants.length+'</b></div><div class="card stat"><span class="muted">Faol adminlar</span><b>'+db.admins.filter(a=>!a.paused).length+'</b></div><div class="card stat"><span class="muted">Jami ish turkumlari</span><b>'+db.restaurants.reduce((n,r)=>n+(r.stations||[]).length,0)+'</b></div></div><div class="card"><div class="headrow"><h2>Platforma boshqaruvi</h2><button onclick="newAdmin()">＋ Admin yaratish</button></div><p class="muted">Admin hisoblari faqat shu paneldan yaratiladi. Har bir admin uchun restoranlar soni va imkoniyatlar chegarasini siz belgilaysiz.</p><div class="notice">Kirish sahifalari ajratilgan: <b>/super-admin</b> — Super Admin, <b>/admin</b> — barcha restoran adminlari uchun umumiy kirish.</div></div>';
@@ -72,10 +77,7 @@ let content='<div class="grid"><div class="card stat"><span class="muted">Ish tu
 rpage(r,r.name,content,'/restaurant/'+r.id)
 }
 function copyText(t){if(navigator.clipboard?.writeText){navigator.clipboard.writeText(t).then(()=>alert('Havola nusxalandi.')).catch(()=>prompt('Havolani nusxalash:',t))}else prompt('Havolani nusxalash:',t)}
-function buildPublicMenuUrl(r){
- const menu={name:r.name,categories:(r.categories||[]).map(c=>({id:c.id,name:c.name})),products:(r.products||[]).map(p=>({id:p.id,name:p.name,price:+p.price||0,categoryId:p.categoryId}))};
- return location.origin+'/#/order/'+encodeURIComponent(r.staffCode)+'?menu='+encodeURIComponent(JSON.stringify(menu));
-}
+function buildPublicMenuUrl(r){return location.origin+'/#/order/'+encodeURIComponent(r.staffCode)}
 function sharePublicMenu(rid){
  const r=restaurant(rid);if(!r)return;const url=buildPublicMenuUrl(r),title=r.name+' — FOOD menyusi';
  if(navigator.share){navigator.share({title:title,text:'Menyuni oching va buyurtma bering:',url:url}).catch(()=>{})}
@@ -239,22 +241,21 @@ function customerDisplay(code){
 
 
 let publicCart={},publicMenuCache={},publicOrderChannel='online',publicTableNumber='';
-function publicOrder(code,channel,tableNumber){
- if(channel)publicOrderChannel=channel;if(tableNumber!==undefined)publicTableNumber=String(tableNumber);
- let r=db.restaurants.find(x=>x.staffCode===code);
+async function publicOrder(code,channel,tableNumber){
+ if(channel)publicOrderChannel=channel;
+ if(tableNumber!==undefined)publicTableNumber=String(tableNumber);
+ const cacheKey=String(code)+'|'+String(publicTableNumber||'');
+ let r=publicMenuCache[cacheKey];
  if(!r){
-  try{
-   const raw=location.hash.split('?menu=')[1],menu=raw?JSON.parse(decodeURIComponent(raw)):null;
-   if(menu&&Array.isArray(menu.categories)&&Array.isArray(menu.products)){r={id:'shared-'+code,staffCode:code,name:menu.name||'Restoran',categories:menu.categories,products:menu.products,categoryWorkflows:{},stations:[],orders:[]};publicMenuCache[r.id]=r;}
-  }catch(e){}
+  try{const out=await api('public-menu',{staffCode:code,tableNumber:publicTableNumber||null});r=out.restaurant;publicMenuCache[cacheKey]=r;publicMenuCache[r.id]=r;}
+  catch(e){$('#app').innerHTML='<div class="shell"><div class="empty">'+esc(e.message)+'</div></div>';return}
  }
- if(!r){$('#app').innerHTML='<div class="shell"><div class="empty">Menyu havolasi yaroqsiz yoki menyu ma’lumotlari topilmadi. Restoran egasidan yangi havola so‘rang.</div></div>';return}
  const cats=r.categories||[],active=publicCart[r.id]?.categoryId||cats[0]?.id,cart=publicCart[r.id]?.items||[];
  const products=(r.products||[]).filter(p=>p.categoryId===active),total=cart.reduce((n,x)=>n+x.price*x.qty,0);
  const categoryHtml=cats.map(c=>'<button class="'+(c.id===active?'':'secondary')+'" onclick="publicSelectCategory('+callArg(r.id)+','+callArg(c.id)+','+callArg(code)+')">'+esc(c.name)+'</button>').join('');
  const productHtml=products.map(p=>'<button class="ghost" style="text-align:left;min-height:90px;background:#14213a" onclick="publicAdd('+callArg(r.id)+','+callArg(p.id)+','+callArg(code)+')"><b style="display:block">'+esc(p.name)+'</b><span class="muted small">'+Number(p.price||0).toLocaleString('uz-UZ')+' so‘m</span></button>').join('')||'<div class="empty">Bu turkumda hozircha mahsulot yo‘q.</div>';
  const cartHtml=cart.map((x,i)=>'<div class="item"><div><b>'+esc(x.name)+'</b><div class="muted small">'+x.price.toLocaleString('uz-UZ')+' so‘m</div></div><div class="row"><button class="secondary" onclick="publicQty('+callArg(r.id)+','+i+',-1,'+callArg(code)+')">−</button><b>'+x.qty+'</b><button class="secondary" onclick="publicQty('+callArg(r.id)+','+i+',1,'+callArg(code)+')">+</button></div></div>').join('')||'<div class="empty">Hali mahsulot tanlanmagan.</div>';
- $('#app').innerHTML='<div class="shell public-page"><div class="top public-top"><div class="brand"><div class="logo">F</div><div>FOOD<div class="muted small">'+esc(r.name)+' · Onlayn buyurtma</div></div></div><span class="pill good">Mijozlar uchun</span></div><section class="public-intro"><div><h1>Sevimli taomingizni tanlang</h1><p>Menyuni ko‘ring, buyurtmangizni shakllantiring va bizga yuboring.</p></div><span class="pill">'+(publicOrderChannel==='qr'?'QR orqali buyurtma':'Onlayn menyu')+'</span></section><div class="public-layout"><main class="public-menu-panel"><h2>Menyu turkumlari</h2><div class="public-category-grid">'+(categoryHtml||'<div class="empty">Menyu hozircha kiritilmagan.</div>')+'</div><h2 style="margin-top:24px">'+esc(cats.find(c=>c.id===active)?.name||'Mahsulotlar')+'</h2><div class="public-products">'+productHtml.replaceAll('class="ghost"','class="ghost public-product"').replaceAll('<span class="muted small">','<span class="price">')+'</div></main><aside class="public-cart"><h2>Sizning buyurtmangiz</h2><div class="list">'+cartHtml+'</div><div class="divider"></div><div class="total-line"><b>Jami</b><strong>'+total.toLocaleString('uz-UZ')+' so‘m</strong></div><form id="publicOrderForm"><div class="field"><label>Ismingiz</label><input name="customerName" required maxlength="60" autocomplete="name" placeholder="Masalan, Ali Valiyev"></div><div class="field"><label>Telefon raqami <span class="muted">(ixtiyoriy)</span></label><input name="phone" type="tel" inputmode="numeric" maxlength="12" autocomplete="tel-national" placeholder="998901234567"></div>'+(publicOrderChannel==='qr'?'<div class="field"><label>Stol raqami <span class="muted">(ixtiyoriy)</span></label><input name="tableNumber" maxlength="12" placeholder="Masalan, 5-stol"></div>':'')+'<div id="publicFormError" class="public-form-error" role="alert"></div><button class="full public-submit" '+(!cart.length?'disabled':'')+'>Buyurtma berish</button><p class="hint">Ism maydoniga faqat harflar va bo‘sh joy, telefon maydoniga esa faqat raqam kiriting.</p></form></aside></div></div>';
+ $('#app').innerHTML='<div class="shell public-page"><div class="top public-top"><div class="brand"><div class="logo">F</div><div>FOOD<div class="muted small">'+esc(r.name)+' · Onlayn buyurtma</div></div></div><span class="pill good">Mijozlar uchun</span></div><section class="public-intro"><div><h1>Sevimli taomingizni tanlang</h1><p>Menyuni ko‘ring, buyurtmangizni shakllantiring va bizga yuboring.</p></div><span class="pill">'+(publicOrderChannel==='table'?'Stol '+esc(publicTableNumber):publicOrderChannel==='qr'?'QR orqali buyurtma':'Onlayn menyu')+'</span></section><div class="public-layout"><main class="public-menu-panel"><h2>Menyu turkumlari</h2><div class="public-category-grid">'+(categoryHtml||'<div class="empty">Menyu hozircha kiritilmagan.</div>')+'</div><h2 style="margin-top:24px">'+esc(cats.find(c=>c.id===active)?.name||'Mahsulotlar')+'</h2><div class="public-products">'+productHtml.replaceAll('class="ghost"','class="ghost public-product"').replaceAll('<span class="muted small">','<span class="price">')+'</div></main><aside class="public-cart"><h2>Sizning buyurtmangiz</h2><div class="list">'+cartHtml+'</div><div class="divider"></div><div class="total-line"><b>Jami</b><strong>'+total.toLocaleString('uz-UZ')+' so‘m</strong></div><form id="publicOrderForm"><div class="field"><label>Ismingiz</label><input name="customerName" required maxlength="60" autocomplete="name" placeholder="Masalan, Ali Valiyev"></div><div class="field"><label>Telefon raqami <span class="muted">(ixtiyoriy)</span></label><input name="phone" type="tel" inputmode="numeric" maxlength="12" autocomplete="tel-national" placeholder="998901234567"></div><div id="publicFormError" class="public-form-error" role="alert"></div><button class="full public-submit" '+(!cart.length?'disabled':'')+'>Buyurtma berish</button><p class="hint">Ism maydoniga faqat harflar va bo‘sh joy, telefon maydoniga esa faqat raqam kiriting.</p></form></aside></div></div>';
  const customerNameInput=$('#publicOrderForm [name="customerName"]'),phoneInput=$('#publicOrderForm [name="phone"]');
  customerNameInput.addEventListener('input',()=>{customerNameInput.value=customerNameInput.value.replace(/[^\p{L} ]/gu,'').replace(/ {2,}/g,' ').replace(/^ /,'')});
  phoneInput.addEventListener('input',()=>{phoneInput.value=phoneInput.value.replace(/\D/g,'').slice(0,12)});
@@ -263,25 +264,34 @@ function publicOrder(code,channel,tableNumber){
 function publicSelectCategory(rid,cid,code){(publicCart[rid]||(publicCart[rid]={items:[]})).categoryId=cid;publicOrder(code)}
 function publicAdd(rid,pid,code){const r=restaurant(rid)||publicMenuCache[rid],p=r?.products.find(x=>x.id===pid);if(!r||!p)return;const c=publicCart[rid]||(publicCart[rid]={items:[]}),x=c.items.find(z=>z.productId===pid);if(x)x.qty++;else c.items.push({productId:p.id,name:p.name,price:+p.price||0,categoryId:p.categoryId,qty:1});publicOrder(code)}
 function publicQty(rid,i,d,code){const a=publicCart[rid]?.items||[];if(!a[i])return;a[i].qty+=d;if(a[i].qty<=0)a.splice(i,1);publicOrder(code)}
-function publicSubmit(r,code,form){
+async function publicSubmit(r,code,form){
  const cart=publicCart[r.id]?.items||[];if(!cart.length)return;
  const customerName=String(form.get('customerName')||'').trim().replace(/\s+/g,' ');
- const phone=String(form.get('phone')||'').replace(/\D/g,'').slice(0,12);
- const nameOk=/^\p{L}+(?: +\p{L}+)*$/u.test(customerName);
+ const phoneRaw=String(form.get('phone')||'').trim(),phone=phoneRaw.replace(/\D/g,'');
  const error=$('#publicFormError');
- if(!nameOk){if(error){error.textContent='Ismda faqat harflar va so‘zlar orasida bitta bo‘sh joy bo‘lishi mumkin.';error.classList.add('show')}return}
- if(String(form.get('phone')||'').trim()&&!/^\d{9,12}$/.test(phone)){if(error){error.textContent='Telefon raqamini 9–12 ta raqam bilan kiriting. Harf va belgilar mumkin emas.';error.classList.add('show')}return}
- const items=cart.map(x=>{const stages=workflowStages(r,x.categoryId);return {...x,stageIndex:0,started:false,done:stages.length===0}});
- const orders=ensureOrders(r),order={id:id(),number:'#'+String(orders.length+1).padStart(3,'0'),createdAt:new Date().toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'}),customerName,phone,source:publicOrderChannel,tableNumber:publicTableNumber||String(form.get('tableNumber')||'').trim(),items,total:cart.reduce((n,x)=>n+x.price*x.qty,0)};
- orders.unshift(order);publicCart[r.id]={items:[],categoryId:r.categories[0]?.id};save();alert('Buyurtmangiz qabul qilindi. Raqami: '+order.number);publicOrder(code);
+ if(!/^\p{L}+(?: +\p{L}+)*$/u.test(customerName)){if(error){error.textContent='Ismda faqat harflar va so‘zlar orasida bitta bo‘sh joy bo‘lishi mumkin.';error.classList.add('show')}return}
+ if(phoneRaw&&(!/^\d{9,12}$/.test(phone)||phone!==phoneRaw)){if(error){error.textContent='Telefon raqamini 9–12 ta raqam bilan kiriting.';error.classList.add('show')}return}
+ const submit=$('#publicOrderForm button[type="submit"]')||$('#publicOrderForm button');if(submit)submit.disabled=true;
+ try{
+  const out=await api('public-order',{staffCode:code,tableNumber:publicTableNumber||null,customerName,phone,items:cart.map(x=>({productId:x.productId,qty:x.qty}))});
+  publicCart[r.id]={items:[],categoryId:r.categories[0]?.id};alert('Buyurtmangiz qabul qilindi. Raqami: '+out.order.number);await publicOrder(code);
+ }catch(err){if(error){error.textContent=err.message;error.classList.add('show')}if(submit)submit.disabled=false}
 }
 
 function staffLogin(code){
- let r=db.restaurants.find(x=>x.staffCode===code);
- if(!r){$('#app').innerHTML='<div class="shell"><div class="empty">Xodimlar havolasi topilmadi.</div></div>';return}
- $('#app').innerHTML='<div class="shell"><div class="top"><div class="brand"><div class="logo">F</div>FOOD</div><span class="pill">'+esc(r.name)+'</span></div><div class="login-wrap"><div class="card login"><h1>Xodimlar kirishi</h1><p class="muted">Login va parolingizni kiriting.</p><form id="staffform">'+input('Login','login')+input('Parol','password','','password')+'<button class="full">Kirish</button></form><div id="err" class="hint"></div></div></div></div>';
- $('#staffform').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),s=r.staff.find(x=>x.login===f.get('login')&&x.password===f.get('password'));if(!s){$('#err').textContent='Login yoki parol xato.';return}sessionStorage.setItem('food_staff_session',JSON.stringify({restaurantId:r.id,staff:s,code}));staffWorkspace(r,s,code)};
+ const existing=(()=>{try{return JSON.parse(sessionStorage.getItem('food_staff_session')||'null')}catch(e){return null}})();
+ if(existing&&apiToken){const r=restaurant(existing.restaurantId);if(r){staffWorkspace(r,existing.staff,code);return}}
+ $('#app').innerHTML='<div class="shell"><div class="top"><div class="brand"><div class="logo">F</div>FOOD</div><span class="pill">Xodimlar kirishi</span></div><div class="login-wrap"><div class="card login"><h1>Xodimlar kirishi</h1><p class="muted">Restoran ish joyiga kirish uchun login va parolingizni kiriting.</p><form id="staffform">'+input('Login','login')+input('Parol','password','','password')+'<button class="full">Kirish</button></form><div id="err" class="hint"></div></div></div></div>';
+ $('#staffform').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target),submit=e.target.querySelector('button');submit.disabled=true;try{const out=await api('staff-login',{staffCode:code,login:f.get('login'),password:f.get('password')});setApiSession(out.token);db=out.state;localStorage.setItem(KEY,JSON.stringify(db));sessionStorage.setItem('food_staff_session',JSON.stringify({restaurantId:out.restaurantId,staff:out.staff,code}));staffWorkspace(restaurant(out.restaurantId),out.staff,code)}catch(err){$('#err').textContent=err.message}finally{submit.disabled=false}};
 }
-function render(){let p=path();if(p==='/super-admin'){rootLogin('super');return}if(p==='/admin'){rootLogin('admin');return}if(p==='/super'){superHome();return}if(p==='/super/admins'){adminList();return}if(p==='/super/restaurants'){superRestaurants();return}if(p==='/owner'){ownerHome();return}if(p.startsWith('/restaurant/')){let parts=p.split('/'),r=restaurant(parts[2]);if(!r){go('/owner');return}if(parts.length===3){restaurantHome(r);return}if(parts[3]==='tables')restaurantTables(r);else if(parts[3]==='stations')stations(r);else if(parts[3]==='menu')menu(r);else if(parts[3]==='staff')staff(r);else if(parts[3]==='routes')routes(r);return}if(p.startsWith('/table/')){const z=p.split('/'),code=decodeURIComponent(z[2]),tn=decodeURIComponent(z[3]||''),rr=db.restaurants.find(x=>x.staffCode===code),tt=rr?.tables?.find(x=>String(x.number)===tn);if(!rr||!tt||tt.active===false){$('#app').innerHTML='<div class="shell"><div class="empty">Bu stol QR-kodi faol emas yoki topilmadi. Xodimga murojaat qiling.</div></div>';return}publicOrder(code,'table',tn);return}if(p.startsWith('/staff/')){staffLogin(p.split('/')[2]);return}if(p.startsWith('/display/')){customerDisplay(p.split('/')[2]);return}if(p.startsWith('/order/')){publicOrder(decodeURIComponent(p.split('/')[2].split('?')[0]),'online');return}if(p.startsWith('/qr/')){publicOrder(decodeURIComponent(p.split('/')[2].split('?')[0]),'qr');return}if(p==='/owner/account'){let a=currentAdmin();$('#app').innerHTML=shell('Hisob sozlamalari',a?.name,'<div class="card"><p>Login: '+esc(a?.login)+'</p><p>Restoran limiti: '+a?.limit+'</p><p class="muted">Login va parolni o‘zgartirish Super Admin orqali amalga oshiriladi.</p></div>',ownerNav('/owner/account'),'/owner/account');return}go('/super-admin')}
-window.addEventListener('hashchange',render);render();
-</script></body></html>
+function render(){let p=path();if(p==='/super-admin'){rootLogin('super');return}if(p==='/admin'){rootLogin('admin');return}if(p==='/super'){superHome();return}if(p==='/super/admins'){adminList();return}if(p==='/super/restaurants'){superRestaurants();return}if(p==='/owner'){ownerHome();return}if(p.startsWith('/restaurant/')){let parts=p.split('/'),r=restaurant(parts[2]);if(!r){go('/owner');return}if(parts.length===3){restaurantHome(r);return}if(parts[3]==='tables')restaurantTables(r);else if(parts[3]==='stations')stations(r);else if(parts[3]==='menu')menu(r);else if(parts[3]==='staff')staff(r);else if(parts[3]==='routes')routes(r);return}if(p.startsWith('/table/')){const z=p.split('/'),code=decodeURIComponent(z[2]),tn=decodeURIComponent(z[3]||'');publicOrder(code,'table',tn);return}if(p.startsWith('/staff/')){staffLogin(p.split('/')[2]);return}if(p.startsWith('/display/')){customerDisplay(p.split('/')[2]);return}if(p.startsWith('/order/')){publicOrder(decodeURIComponent(p.split('/')[2].split('?')[0]),'online');return}if(p.startsWith('/qr/')){publicOrder(decodeURIComponent(p.split('/')[2].split('?')[0]),'qr');return}if(p==='/owner/account'){let a=currentAdmin();$('#app').innerHTML=shell('Hisob sozlamalari',a?.name,'<div class="card"><p>Login: '+esc(a?.login)+'</p><p>Restoran limiti: '+a?.limit+'</p><p class="muted">Login va parolni o‘zgartirish Super Admin orqali amalga oshiriladi.</p></div>',ownerNav('/owner/account'),'/owner/account');return}go('/super-admin')}
+async function boot(){
+ const p=path();
+ if(apiToken){
+  try{const out=await api('state',{token:apiToken});db=out.state;apiRevision=out.revision;localStorage.setItem(KEY,JSON.stringify(db))}
+  catch(e){setApiSession('');sessionStorage.removeItem('food_staff_session')}
+ }
+ render();
+ if(apiToken){setInterval(async()=>{if($('#modal')?.classList.contains('show'))return;try{const out=await api('state',{token:apiToken});if(out.revision>apiRevision){apiRevision=out.revision;db=out.state;localStorage.setItem(KEY,JSON.stringify(db));render()}}catch(e){console.warn('FOOD yangilanish:',e.message)}},4000)}
+}
+window.addEventListener('hashchange',render);boot();</script></body></html>
