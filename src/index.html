@@ -44,7 +44,7 @@ function copyText(t){navigator.clipboard?.writeText(t);alert('Havola nusxalandi.
 function stations(r){let rows=(r.stations||[]).map(s=>'<div class="item"><div><strong>'+esc(s.name)+'</strong><span class="pill">Ish turkumi</span></div><div class="row"><button class="secondary" onclick="renameStation(\''+r.id+'\',\''+s.id+'\')">Tahrirlash</button><button class="danger" onclick="removeStation(\''+r.id+'\',\''+s.id+'\')">O‘chirish</button></div></div>').join('')||'<div class="empty">Masalan: Kassa, Bar, Oshxona, Pitsa, Fri meyker, Razdacha.</div>';rpage(r,'Ish turkumlari','<div class="headrow"><p class="muted">Restoran ichidagi haqiqiy ish joylarini o‘zingiz yarating.</p><button onclick="addStation(\''+r.id+'\')">＋ Ish turkumi</button></div><div class="list">'+rows+'</div>','/restaurant/'+r.id+'/stations')}
 function addStation(rid){let r=restaurant(rid);if(r.stations.length>=(currentAdmin().stationLimit||10)){alert('Sizga ajratilgan ish turkumlari limiti tugadi.');return}modal('Ish turkumi qo‘shish','<form id="sform">'+input('Turkum nomi','name')+'<button class="full">Saqlash</button></form>');$('#sform').onsubmit=e=>{e.preventDefault();r.stations.push({id:id(),name:new FormData(e.target).get('name')});save();closeModal();stations(r)}}
 function renameStation(rid,sid){let r=restaurant(rid),s=r.stations.find(x=>x.id===sid);modal('Turkum nomini o‘zgartirish','<form id="sform">'+input('Yangi nom','name',s.name)+'<button class="full">Saqlash</button></form>');$('#sform').onsubmit=e=>{e.preventDefault();s.name=new FormData(e.target).get('name');save();closeModal();stations(r)}}
-function removeStation(rid,sid){let r=restaurant(rid);if(confirm('Turkum o‘chirilsinmi? U ishlatilgan yo‘nalishlar ham tekshirilishi kerak.')){r.stations=r.stations.filter(s=>s.id!==sid);Object.keys(r.routes||{}).forEach(k=>r.routes[k]=r.routes[k].filter(x=>x!=='station:'+sid));save();stations(r)}}
+function removeStation(rid,sid){let r=restaurant(rid);if(confirm('Turkum o‘chirilsinmi? U ishlatilgan yo‘nalishlar ham tekshirilishi kerak.')){r.stations=r.stations.filter(s=>s.id!==sid);Object.keys(r.routes||{}).forEach(k=>{if(Array.isArray(r.routes[k]))r.routes[k]=r.routes[k].filter(x=>x!=='station:'+sid)});Object.keys(r.categoryWorkflows||{}).forEach(k=>{r.categoryWorkflows[k]=r.categoryWorkflows[k].filter(x=>x!=='station:'+sid)});save();stations(r)}}
 function menu(r){let cats=(r.categories||[]).map(c=>'<span class="pill">'+esc(c.name)+' <a href="#" onclick="editCategory(\''+r.id+'\',\''+c.id+'\');return false">✎</a></span>').join(' ')||'<span class="muted">Menyu turkumlari yo‘q.</span>';let prods=(r.products||[]).map(p=>'<div class="item"><div><strong>'+esc(p.name)+'</strong><div class="muted small">'+esc(r.categories.find(c=>c.id===p.categoryId)?.name||'Turkumlanmagan')+' · '+p.price+' so‘m</div></div><div class="row"><button class="secondary" onclick="editProduct(\''+r.id+'\',\''+p.id+'\')">Tahrirlash</button><button class="danger" onclick="deleteProduct(\''+r.id+'\',\''+p.id+'\')">O‘chirish</button></div></div>').join('')||'<div class="empty">Hozircha mahsulot qo‘shilmagan.</div>';rpage(r,'Menyu va mahsulotlar','<div class="card"><div class="headrow"><h2>Menyu turkumlari</h2><button onclick="addCategory(\''+r.id+'\')">＋ Menyu turkumi</button></div><div class="row">'+cats+'</div></div><div class="card" style="margin-top:14px"><div class="headrow"><h2>Mahsulotlar</h2><button onclick="addProduct(\''+r.id+'\')">＋ Mahsulot</button></div><div class="list">'+prods+'</div></div>','/restaurant/'+r.id+'/menu')}
 function addCategory(rid){let r=restaurant(rid);modal('Menyu turkumi','<form id="cform">'+input('Nomi','name')+'<button class="full">Saqlash</button></form>');$('#cform').onsubmit=e=>{e.preventDefault();r.categories.push({id:id(),name:new FormData(e.target).get('name')});save();closeModal();menu(r)}}
 function editCategory(rid,cid){let r=restaurant(rid),c=r.categories.find(x=>x.id===cid);modal('Turkumni tahrirlash','<form id="cform">'+input('Nomi','name',c.name)+'<button class="full">Saqlash</button></form>');$('#cform').onsubmit=e=>{e.preventDefault();c.name=new FormData(e.target).get('name');save();closeModal();menu(r)}}
@@ -53,40 +53,51 @@ function editProduct(rid,pid){let r=restaurant(rid);addProduct(rid,r.products.fi
 function staff(r){let rows=(r.staff||[]).map(s=>'<div class="item"><div><strong>'+esc(s.name)+'</strong><div class="muted small">Login: '+esc(s.login)+' · '+esc(r.stations.find(x=>x.id===s.stationId)?.name||'Turkum tanlanmagan')+'</div></div><div class="row"><button class="secondary" onclick="editStaff(\''+r.id+'\',\''+s.id+'\')">Tahrirlash</button><button class="danger" onclick="deleteStaff(\''+r.id+'\',\''+s.id+'\')">O‘chirish</button></div></div>').join('')||'<div class="empty">Hali xodim qo‘shilmagan.</div>';rpage(r,'Xodimlar','<div class="headrow"><p class="muted">Har bir xodim bitta ish turkumiga biriktiriladi.</p><button onclick="addStaff(\''+r.id+'\')">＋ Xodim</button></div><div class="list">'+rows+'</div>','/restaurant/'+r.id+'/staff')}
 function addStaff(rid,old){let r=restaurant(rid);if(!old&&r.staff.length>=(currentAdmin().staffLimit||30)){alert('Xodimlar limiti tugadi.');return}modal(old?'Xodimni tahrirlash':'Xodim qo‘shish','<form id="eform">'+input('Xodim ismi','name',old?.name||'')+input('Login','login',old?.login||'')+input('Parol','password',old?.password||'','text')+'<div class="field"><label>Ish turkumi</label><select name="station">'+r.stations.map(s=>'<option value="'+s.id+'" '+(old?.stationId===s.id?'selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select></div><button class="full">Saqlash</button></form>');$('#eform').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),login=f.get('login');if(db.restaurants.some(x=>x.staff.some(s=>s.login===login&&s.id!==old?.id))){alert('Bu login boshqa xodimda band.');return}let v={id:old?.id||id(),name:f.get('name'),login,password:f.get('password'),stationId:f.get('station')};if(old)Object.assign(old,v);else r.staff.push(v);save();closeModal();staff(r)}}
 function editStaff(rid,sid){let r=restaurant(rid);addStaff(rid,r.staff.find(s=>s.id===sid))}function deleteStaff(rid,sid){let r=restaurant(rid);r.staff=r.staff.filter(s=>s.id!==sid);save();staff(r)}
-function workflowStages(r){
-  if(!Array.isArray(r.workflow)){
-    const old=Object.values(r.routes||{}).find(a=>Array.isArray(a)&&a.length)||[];
-    r.workflow=old.filter(x=>x!=='screen');
-  }
-  r.workflow=r.workflow.filter(x=>x!=='screen'&&(!x.startsWith('station:')||r.stations.some(st=>st.id===x.slice(8))));
-  return r.workflow;
+let selectedRouteCategory={};
+function workflowStages(r,categoryId){
+  if(!r.categoryWorkflows||typeof r.categoryWorkflows!=='object')r.categoryWorkflows={};
+  const legacy=Array.isArray(r.workflow)?r.workflow:[];
+  (r.categories||[]).forEach(cat=>{
+    if(!Array.isArray(r.categoryWorkflows[cat.id]))r.categoryWorkflows[cat.id]=legacy.filter(x=>x!=='screen');
+  });
+  const a=r.categoryWorkflows[categoryId]||[];
+  r.categoryWorkflows[categoryId]=a.filter(x=>x!=='screen'&&(!x.startsWith('station:')||r.stations.some(st=>st.id===x.slice(8))));
+  return r.categoryWorkflows[categoryId];
 }
 function routes(r){
-  const stages=workflowStages(r);
+  const cats=r.categories||[];
+  if(!cats.length){
+    rpage(r,'Ish jarayoni','<div class="card"><h2>Avval menyu turkumlarini yarating</h2><p class="muted">Har bir menyu turkumiga alohida ish jarayoni belgilanadi. “Menyu va mahsulotlar” bo‘limida, masalan, Ichimliklar, Fri, Pitsa va boshqa turkumlarni yarating.</p><button onclick="go(\'/restaurant/'+r.id+'/menu\')">Menyu bo‘limiga o‘tish</button></div>','/restaurant/'+r.id+'/routes');
+    return;
+  }
+  let selected=selectedRouteCategory[r.id];
+  if(!cats.some(c=>c.id===selected))selectedRouteCategory[r.id]=selected=cats[0].id;
+  const cat=cats.find(c=>c.id===selected),stages=workflowStages(r,selected);
   const display=stages.map((st,i)=>{
     const name=r.stations.find(x=>x.id===st.slice(8))?.name||'Ish turkumi';
-    return '<div class="step"><b>'+(i+1)+'.</b> '+esc(name)+' <button class="ghost" style="padding:3px 7px" onclick="moveWorkflow(\''+r.id+'\','+i+',-1)" '+(i===0?'disabled':'')+'>↑</button><button class="ghost" style="padding:3px 7px" onclick="moveWorkflow(\''+r.id+'\','+i+',1)" '+(i===stages.length-1?'disabled':'')+'>↓</button><button class="danger" style="padding:3px 7px" onclick="removeWorkflow(\''+r.id+'\','+i+')">×</button></div><span class="arrow">→</span>';
+    return '<div class="step"><b>'+(i+1)+'.</b> '+esc(name)+' <button class="ghost" style="padding:3px 7px" onclick="moveWorkflow(\''+r.id+'\',\''+selected+'\','+i+',-1)" '+(i===0?'disabled':'')+'>↑</button><button class="ghost" style="padding:3px 7px" onclick="moveWorkflow(\''+r.id+'\',\''+selected+'\','+i+',1)" '+(i===stages.length-1?'disabled':'')+'>↓</button><button class="danger" style="padding:3px 7px" onclick="removeWorkflow(\''+r.id+'\',\''+selected+'\','+i+')">×</button></div><span class="arrow">→</span>';
   }).join('');
-  const content='<div class="card"><h2>Ish jarayoni</h2><p class="muted">Ish turkumlarini kerakli tartibda ulang. Bir turkumni bir necha marta qo‘shishingiz mumkin. Mahsulot yoki menyu turkumini alohida tanlash shart emas.</p><div class="route">'+(display||'<span class="muted">Hali ish turkumlari ulanmagan.</span>')+'<div class="step" style="border-color:#28644f;background:#123326"><b>✓</b> Mijoz ekrani</div></div><div class="row"><select id="workflowAdd" style="background:#0c1527;color:white;border:1px solid var(--line);padding:11px;border-radius:10px;min-width:210px">'+r.stations.map(st=>'<option value="station:'+st.id+'">'+esc(st.name)+'</option>').join('')+'</select><button onclick="addWorkflowStage(\''+r.id+'\')" '+(!r.stations.length?'disabled':'')+'>＋ Bosqich qo‘shish</button><button class="secondary" onclick="saveWorkflow(\''+r.id+'\')">Saqlash</button></div><p class="hint">Mijoz ekrani doimiy yakuniy bosqich: unda buyurtmalar “Tayyorlanmoqda” va “Olib ketishingiz mumkin” qismlarida ko‘rsatiladi. Hozir bu yerda faqat yo‘nalish sozlanadi.</p></div><div class="card" style="margin-top:14px"><h3>Ulangan ish jarayoni</h3><div class="route">'+(display||'<span class="muted">Ish turkumlari hali ulanmagan.</span>')+'<div class="step" style="border-color:#28644f;background:#123326">Mijoz ekrani</div></div></div>';
+  const tabs=cats.map(c=>'<button class="'+(c.id===selected?'active':'')+'" onclick="selectWorkflowCategory(\''+r.id+'\',\''+c.id+'\')">'+esc(c.name)+'</button>').join('');
+  const content='<div class="card"><h2>Menyu turkumlari bo‘yicha ish jarayoni</h2><p class="muted">Har bir menyu turkumiga alohida yo‘nalish belgilang. Shu turkumdagi barcha mahsulotlar bir xil ish jarayonidan foydalanadi. Bir ish turkumini ketma-ketlikda bir necha marta qo‘shish mumkin.</p><div class="tabs">'+tabs+'</div><div class="notice"><b>'+esc(cat.name)+'</b> turkumi uchun ish jarayoni</div><div class="route">'+(display||'<span class="muted">Bu turkum uchun hali ish jarayoni belgilanmagan.</span>')+'<div class="step" style="border-color:#28644f;background:#123326"><b>✓</b> Mijoz ekrani</div></div><div class="row"><select id="workflowAdd" style="background:#0c1527;color:white;border:1px solid var(--line);padding:11px;border-radius:10px;min-width:210px">'+r.stations.map(st=>'<option value="station:'+st.id+'">'+esc(st.name)+'</option>').join('')+'</select><button onclick="addWorkflowStage(\''+r.id+'\',\''+selected+'\')" '+(!r.stations.length?'disabled':'')+'>＋ Bosqich qo‘shish</button><button class="secondary" onclick="saveWorkflow(\''+r.id+'\',\''+selected+'\')">Saqlash</button></div><p class="hint">Mijoz ekrani doimiy yakuniy bosqich. Mahsulot qaysi menyu turkumiga tegishli bo‘lsa, shu turkumning yo‘nalishi bo‘yicha harakatlanadi.</p></div><div class="card" style="margin-top:14px"><h3>'+esc(cat.name)+' — yo‘nalish ko‘rinishi</h3><div class="route">'+(display||'<span class="muted">Ish turkumlari ulanmagan.</span>')+'<div class="step" style="border-color:#28644f;background:#123326">Mijoz ekrani</div></div></div>';
   rpage(r,'Ish jarayoni',content,'/restaurant/'+r.id+'/routes');
 }
-function addWorkflowStage(rid){
+function selectWorkflowCategory(rid,cid){selectedRouteCategory[rid]=cid;routes(restaurant(rid))}
+function addWorkflowStage(rid,cid){
   const r=restaurant(rid),v=$('#workflowAdd')?.value;
   if(!v)return;
-  const a=workflowStages(r);
-  a.push(v);routes(r);
+  workflowStages(r,cid).push(v);routes(r);
 }
-function moveWorkflow(rid,i,d){
-  const r=restaurant(rid),a=workflowStages(r),j=i+d;
+function moveWorkflow(rid,cid,i,d){
+  const r=restaurant(rid),a=workflowStages(r,cid),j=i+d;
   if(j<0||j>=a.length)return;
   [a[i],a[j]]=[a[j],a[i]];routes(r);
 }
-function removeWorkflow(rid,i){
-  const r=restaurant(rid);workflowStages(r).splice(i,1);routes(r);
+function removeWorkflow(rid,cid,i){
+  workflowStages(restaurant(rid),cid).splice(i,1);routes(restaurant(rid));
 }
-function saveWorkflow(rid){
-  const r=restaurant(rid);workflowStages(r);save();
-  alert('Ish jarayoni saqlandi.');routes(r);
+function saveWorkflow(rid,cid){
+  const r=restaurant(rid);workflowStages(r,cid);save();
+  alert('“'+(r.categories.find(c=>c.id===cid)?.name||'Menyu')+'” turkumi ish jarayoni saqlandi.');routes(r);
 }
 function staffLogin(code){let r=db.restaurants.find(x=>x.staffCode===code);if(!r){$('#app').innerHTML='<div class="shell"><div class="empty">Xodimlar havolasi topilmadi.</div></div>';return}$('#app').innerHTML='<div class="shell"><div class="top"><div class="brand"><div class="logo">F</div>FOOD</div><span class="pill">'+esc(r.name)+'</span></div><div class="login-wrap"><div class="card login"><h1>Xodimlar kirishi</h1><p class="muted">Login va parolingizni kiriting.</p><form id="staffform">'+input('Login','login')+input('Parol','password','','password')+'<button class="full">Kirish</button></form><div id="err" class="hint"></div></div></div></div>';$('#staffform').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),s=r.staff.find(x=>x.login===f.get('login')&&x.password===f.get('password'));if(!s){$('#err').textContent='Login yoki parol xato.';return}let st=r.stations.find(x=>x.id===s.stationId);$('#app').innerHTML='<div class="shell"><div class="top"><div class="brand"><div class="logo">F</div>FOOD</div><button class="secondary" onclick="go(\'/staff/'+code+'\')">Chiqish</button></div><div class="card"><h1>'+esc(st?.name||'Ish turkumi')+'</h1><p class="muted">Xush kelibsiz, '+esc(s.name)+'. Sizga biriktirilgan ish oynasi.</p><div class="notice">Buyurtmalarni real vaqt rejimida yuritish keyingi bosqichda server va buyurtma moduli bilan ulanadi.</div></div></div>'};}
 function render(){let p=path();if(p==='/super-admin'){rootLogin('super');return}if(p==='/admin'){rootLogin('admin');return}if(p==='/super'){superHome();return}if(p==='/super/admins'){adminList();return}if(p==='/super/restaurants'){superRestaurants();return}if(p==='/owner'){ownerHome();return}if(p.startsWith('/restaurant/')){let parts=p.split('/'),r=restaurant(parts[2]);if(!r){go('/owner');return}if(parts.length===3){restaurantHome(r);return}if(parts[3]==='stations')stations(r);else if(parts[3]==='menu')menu(r);else if(parts[3]==='staff')staff(r);else if(parts[3]==='routes')routes(r);return}if(p.startsWith('/staff/')){staffLogin(p.split('/')[2]);return}if(p==='/owner/account'){let a=currentAdmin();$('#app').innerHTML=shell('Hisob sozlamalari',a?.name,'<div class="card"><p>Login: '+esc(a?.login)+'</p><p>Restoran limiti: '+a?.limit+'</p><p class="muted">Login va parolni o‘zgartirish Super Admin orqali amalga oshiriladi.</p></div>',ownerNav('/owner/account'),'/owner/account');return}go('/super-admin')}
