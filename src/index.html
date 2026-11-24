@@ -154,6 +154,7 @@ function advanceTask(rid,oid,index,mode){
   for(let i=0;i<current;i++)if(stages[i]===stationKey){const j=stages.findIndex((x,k)=>k>i&&x===stationKey);if(j===current){ret=j;break}}
   if(ret!==current){alert('Oraliqdagi ish hali yakunlanmagan.');return}
   it.started=false;it.stageIndex=ret+1;
+  if(it.stageIndex>=stages.length){it.done=true;it.readyAt=new Date().toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'})}
  }else{
   if(!it.started){it.started=true;save();if(session)stationScreen(r,session.staff,session.code);return}
   it.started=false;it.stageIndex++;
@@ -188,8 +189,8 @@ function submitOrder(rid,code){
 }
 function customerDisplay(code){
  const r=db.restaurants.find(x=>x.staffCode===code);if(!r){$('#app').innerHTML='<div class="shell"><div class="empty">Ekran topilmadi.</div></div>';return}
- const items=ensureOrders(r).flatMap(o=>(o.items||[]).filter(i=>!i.done).map(i=>({o,i})));
- const ready=ensureOrders(r).flatMap(o=>(o.items||[]).filter(i=>i.done).map(i=>({o,i})));
+ const items=ensureOrders(r).filter(o=>(o.items||[]).some(i=>!i.done)).flatMap(o=>(o.items||[]).filter(i=>!i.done).map(i=>({o,i})));
+ const ready=ensureOrders(r).filter(o=>(o.items||[]).length>0&&(o.items||[]).every(i=>i.done)).flatMap(o=>(o.items||[]).map(i=>({o,i})));
  $('#app').innerHTML='<div class="shell"><div class="top"><div class="brand"><div class="logo">F</div>FOOD · '+esc(r.name)+'</div><span class="pill good">Mijozlar ekrani</span></div><div class="two"><div class="card"><h1>Tayyorlanmoqda</h1><div class="list">'+(items.map(x=>'<div class="item"><b>'+esc(x.o.number)+' · '+esc(x.i.name)+'</b><span class="pill warn">Jarayonda</span></div>').join('')||'<div class="empty">Hozir tayyorlanayotgan buyurtmalar yo‘q.</div>')+'</div></div><div class="card"><h1>Olib ketishingiz mumkin</h1><div class="list">'+(ready.map(x=>'<div class="item"><b>'+esc(x.o.number)+' · '+esc(x.i.name)+'</b><span class="pill good">Tayyor</span></div>').join('')||'<div class="empty">Tayyor buyurtmalar yo‘q.</div>')+'</div></div></div></div>';
 }
 
