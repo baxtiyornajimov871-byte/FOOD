@@ -170,6 +170,67 @@ body:has(.public-page){background:#f4f1eb;color:#202a25}
 @media(max-width:760px){.public-page{padding:15px 14px 36px}.public-intro{min-height:0;padding:25px 22px;margin:18px 0;border-radius:19px;display:block}.public-intro:after{right:-100px;top:-155px}.public-intro-side{margin:20px 0 0;text-align:left;display:flex;align-items:center;justify-content:space-between}.public-order-type{justify-self:auto}.public-layout{grid-template-columns:1fr}.public-cart{position:static;order:2}.public-menu-panel{order:1}.public-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.public-product{min-height:137px!important;padding:13px!important;gap:13px}.public-product b{font-size:13px}.public-current-category span{font-size:10px}.public-cart{padding:18px}}
 @media(max-width:430px){.public-top{padding-bottom:13px}.public-top .brand{font-size:17px}.public-live{font-size:9px;padding:7px 9px}.public-intro h1{font-size:28px}.public-intro p{font-size:12px}.public-menu-panel{padding:15px}.public-section-heading h2{font-size:20px}.public-count{font-size:10px;padding:7px 9px}.public-products{grid-template-columns:repeat(2,minmax(0,1fr))}.public-product{min-height:132px!important;padding:11px!important}.public-product-mark{width:27px;height:27px}.public-product .price{font-size:11px}.public-cart{padding:16px}}
 
+
+/* FOOD public menu refinement — balanced palette, readable controls, clean price action */
+body:has(.public-page){background:#f5f2ec;color:#253129}
+.public-page{color:#253129}
+.public-top{border-bottom-color:#e3ddd2}
+.public-top .logo{background:#244532}
+.public-top .brand{color:#253129}
+.public-live{background:#e8efe7!important;color:#31563b!important;border-color:#d4e2d2!important}
+.public-live span{background:#4b8a58;box-shadow:0 0 0 4px #4b8a581c}
+.public-intro{background:linear-gradient(112deg,#203c2d 0%,#2c4b38 62%,#3b5942 100%);box-shadow:0 16px 34px #20392a1c}
+.public-kicker{color:#748b75}
+.public-intro .public-kicker{color:#b4c9ad}
+.public-intro h1{color:#fff}
+.public-intro p{color:#e0e8dc}
+.public-order-type{background:#ffffff14;border-color:#ffffff35;color:#fff}
+.public-intro-note{color:#d0ddca}
+.public-menu-panel,.public-cart{background:#fffefa;border-color:#e8e2d8;box-shadow:0 9px 28px #3d332408}
+.public-section-heading h2,.public-cart-heading h2{color:#26352b}
+.public-section-heading .public-kicker,.public-cart-heading .public-kicker{color:#6f806f}
+.public-count{background:#f1f2ec;color:#59685a}
+.public-category-grid button{background:#f7f6f1;color:#4e5c50;border-color:#e4e5dc}
+.public-category-grid button:not(.secondary){background:#e7efe5;color:#294c34;border-color:#d0dfce;box-shadow:inset 0 0 0 1px #d0dfce}
+.public-category-grid button:focus-visible,.public-product:focus-visible,.public-submit:focus-visible,.public-cart input:focus-visible,.public-cart select:focus-visible{outline:3px solid #bd7655;outline-offset:3px}
+.public-current-category h2{color:#29392e}
+.public-current-category span{color:#69766a}
+.public-product{background:#fffefa!important;border-color:#e6e5dc!important;color:#26352b!important;box-shadow:0 4px 14px #253b2c08!important}
+.public-product:hover{border-color:#a9c3a6!important;box-shadow:0 12px 24px #253b2c12!important}
+.public-product-mark{background:#edf2e9;color:#426b49}
+.public-product b{color:#26352b;overflow-wrap:anywhere}
+.public-product .price{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #ecebe4;padding-top:12px;margin-top:auto;color:#294d35;font-size:13px;font-weight:850}
+.public-product-add{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:10px;background:#294d35;color:#fff;font-size:20px;font-weight:500;line-height:1}
+.public-cart-count{background:#e8efe5;color:#294d35}
+.public-cart .item{background:#f8f8f4;border-color:#e9e9e1;color:#26352b}
+.public-cart .item .muted{color:#667468}
+.public-cart .item button{background:#e8eee5;color:#294d35}
+.public-cart .total-line{color:#4e5d50}
+.public-cart .total-line strong{color:#294d35}
+.public-cart .field label{color:#46564a}
+.public-cart .field input,.public-cart .field select{background:#fffefa;color:#253129;border-color:#d9dfd5}
+.public-cart .field input::placeholder{color:#737f75}
+.public-cart .field input:focus,.public-cart .field select:focus{border-color:#628b65;box-shadow:0 0 0 3px #628b651f}
+.public-submit{background:#294d35;color:#fff;box-shadow:0 7px 16px #294d3526}
+.public-submit:hover{background:#203e2a}
+.public-submit:disabled{background:#aeb8ad;color:#fff}
+.public-cart .hint{color:#657267}
+.public-table-lock{background:#edf4eb;border-color:#d2e2cf;color:#294d35}
+.public-table-lock span{color:#4e6c52}
+.public-form-error{background:#fff0ed;color:#913c32;border-color:#e9c9c2}
+.public-menu-panel .empty,.public-cart .empty{background:#f8f8f3;border-color:#dedfd6;color:#657267}
+@media(max-width:760px){
+ .public-page{padding:14px 13px 34px}
+ .public-intro{padding:24px 21px}
+ .public-menu-panel,.public-cart{background:#fffefa}
+ .public-product{min-height:136px!important}
+}
+@media(max-width:430px){
+ .public-product{min-height:130px!important;padding:11px!important}
+ .public-product .price{font-size:11px}
+ .public-product-add{width:27px;height:27px;flex-basis:27px}
+}
+
 </style></head><body><div id="app"></div><div id="modal" class="modal"><div class="modalbox" id="modalbox"></div></div>
 <script>
 const KEY='food_control_demo_v3';
@@ -395,10 +456,10 @@ async function publicOrder(code,channel,tableNumber){
  const cats=r.categories||[],active=publicCart[r.id]?.categoryId||cats[0]?.id,cart=publicCart[r.id]?.items||[];
  const products=(r.products||[]).filter(p=>p.categoryId===active),total=cart.reduce((n,x)=>n+x.price*x.qty,0);
  const categoryHtml=cats.map(c=>'<button class="'+(c.id===active?'':'secondary')+'" onclick="publicSelectCategory('+callArg(r.id)+','+callArg(c.id)+','+callArg(code)+')">'+esc(c.name)+'</button>').join('');
- const productHtml=products.map((p,i)=>'<button class="ghost public-product" style="text-align:left" onclick="publicAdd('+callArg(r.id)+','+callArg(p.id)+','+callArg(code)+')"><span class="public-product-mark">'+String(i+1).padStart(2,'0')+'</span><b>'+esc(p.name)+'</b><span class="price">'+Number(p.price||0).toLocaleString('uz-UZ')+' so‘m <i>+</i></span></button>').join('')||'<div class="empty">Bu turkumda hozircha mahsulot yo‘q.</div>';
+ const productHtml=products.map((p,i)=>'<button class="ghost public-product" style="text-align:left" onclick="publicAdd('+callArg(r.id)+','+callArg(p.id)+','+callArg(code)+')"><span class="public-product-mark">'+String(i+1).padStart(2,'0')+'</span><b>'+esc(p.name)+'</b><span class="price">'+Number(p.price||0).toLocaleString('uz-UZ')+' so‘m</span><span class="public-product-add" aria-hidden="true">+</span></span></button>').join('')||'<div class="empty">Bu turkumda hozircha mahsulot yo‘q.</div>';
  const cartHtml=cart.map((x,i)=>'<div class="item"><div><b>'+esc(x.name)+'</b><div class="muted small">'+x.price.toLocaleString('uz-UZ')+' so‘m</div></div><div class="row"><button class="secondary" onclick="publicQty('+callArg(r.id)+','+i+',-1,'+callArg(code)+')">−</button><b>'+x.qty+'</b><button class="secondary" onclick="publicQty('+callArg(r.id)+','+i+',1,'+callArg(code)+')">+</button></div></div>').join('')||'<div class="empty">Hali mahsulot tanlanmagan.</div>';
  const itemCount=cart.reduce((n,x)=>n+x.qty,0);
- $('#app').innerHTML='<div class="shell public-page"><header class="top public-top"><div class="brand"><div class="logo">F</div><div><strong>FOOD</strong><div class="muted small">'+esc(r.name)+' · Buyurtma menyusi</div></div></div><span class="pill public-live"><span></span> Onlayn buyurtma</span></header><section class="public-intro"><div class="public-intro-copy"><span class="public-kicker">MAZALI TANLOV SHU YERDAN BOSHLANADI</span><h1>Bugun nima tanovul qilamiz?</h1><p>Sevimli taomingizni tanlang — buyurtmangizni bir necha bosqichda yuboring.</p></div><div class="public-intro-side"><span class="public-order-type">'+(publicOrderChannel==='table'?'STOL '+esc(publicTableNumber):publicOrderChannel==='qr'?'QR ORQALI':'ONLAYN MENYU')+'</span><span class="public-intro-note">Yangi ta’m. Yaxshi kayfiyat.</span></div></section><div class="public-layout"><main class="public-menu-panel"><div class="public-section-heading"><div><span class="public-kicker">BIZNING MENYU</span><h2>Mazali tanlovlar</h2></div><span class="public-count">'+products.length+' ta mahsulot</span></div><div class="public-category-grid">'+(categoryHtml||'<div class="empty">Menyu hozircha kiritilmagan.</div>')+'</div><div class="public-current-category"><h2>'+esc(cats.find(c=>c.id===active)?.name||'Mahsulotlar')+'</h2><span>Tanlash uchun taom ustiga bosing</span></div><div class="public-products">'+productHtml+'</div></main><aside class="public-cart"><div class="public-cart-heading"><div><span class="public-kicker">BUYURTMANGIZ</span><h2>Savat</h2></div><span class="public-cart-count">'+itemCount+'</span></div><div class="list">'+cartHtml+'</div><div class="divider"></div><div class="total-line"><b>Jami to‘lov</b><strong>'+total.toLocaleString('uz-UZ')+' so‘m</strong></div><form id="publicOrderForm">'+(publicTableLocked?'<div class="public-table-lock"><div class="table-icon">▦</div><div><strong>Stol '+esc(publicTableNumber)+' uchun buyurtma</strong><span>Stol raqami QR-kod orqali avtomatik biriktirildi</span></div></div>':((r.tables||[]).length?'<div class="field"><label>Stol raqami <span class="muted">(ixtiyoriy)</span></label><select name="tableNumber" onchange="publicSetTable(this.value,'+callArg(code)+')"><option value="">Stolsiz / olib ketish</option>'+(r.tables||[]).map(t=>'<option value="'+esc(t.number)+'" '+(String(t.number)===String(publicTableNumber)?'selected':'')+'>Stol '+esc(t.number)+'</option>').join('')+'</select></div>':'') )+'<div class="public-checkout-fields"><div class="field"><label>Ismingiz</label><input name="customerName" required maxlength="60" autocomplete="name" placeholder="Ism familiyangiz"></div><div class="field"><label>Telefon raqami <span class="muted">(ixtiyoriy)</span></label><input name="phone" type="tel" inputmode="numeric" maxlength="12" autocomplete="tel-national" placeholder="998901234567"></div></div><div id="publicFormError" class="public-form-error" role="alert"></div><button class="full public-submit" '+(!cart.length?'disabled':'')+'>Buyurtmani yuborish <span>→</span></button><p class="hint">Ismga faqat harflar, telefon raqamiga faqat raqam kiriting.</p></form></aside></div></div>';
+ $('#app').innerHTML='<div class="shell public-page"><header class="top public-top"><div class="brand"><div class="logo">F</div><div><strong>FOOD</strong><div class="muted small">'+esc(r.name)+' · Buyurtma menyusi</div></div></div><span class="pill public-live"><span></span> '+(publicOrderChannel==='table'?'Stol uchun buyurtma':publicOrderChannel==='qr'?'QR orqali buyurtma':'Onlayn buyurtma')+'</span></header><section class="public-intro"><div class="public-intro-copy"><span class="public-kicker">MAZALI TANLOV SHU YERDAN BOSHLANADI</span><h1>Bugun nima tanovul qilamiz?</h1><p>Sevimli taomingizni tanlang — buyurtmangizni bir necha bosqichda yuboring.</p></div><div class="public-intro-side"><span class="public-order-type">'+(publicOrderChannel==='table'?'STOL '+esc(publicTableNumber):publicOrderChannel==='qr'?'QR ORQALI':'ONLAYN MENYU')+'</span><span class="public-intro-note">Yangi ta’m. Yaxshi kayfiyat.</span></div></section><div class="public-layout"><main class="public-menu-panel"><div class="public-section-heading"><div><span class="public-kicker">BIZNING MENYU</span><h2>Mazali tanlovlar</h2></div><span class="public-count">'+products.length+' ta mahsulot</span></div><div class="public-category-grid">'+(categoryHtml||'<div class="empty">Menyu hozircha kiritilmagan.</div>')+'</div><div class="public-current-category"><h2>'+esc(cats.find(c=>c.id===active)?.name||'Mahsulotlar')+'</h2><span>Tanlash uchun taom ustiga bosing</span></div><div class="public-products">'+productHtml+'</div></main><aside class="public-cart"><div class="public-cart-heading"><div><span class="public-kicker">BUYURTMANGIZ</span><h2>Savat</h2></div><span class="public-cart-count">'+itemCount+'</span></div><div class="list">'+cartHtml+'</div><div class="divider"></div><div class="total-line"><b>Jami to‘lov</b><strong>'+total.toLocaleString('uz-UZ')+' so‘m</strong></div><form id="publicOrderForm">'+(publicTableLocked?'<div class="public-table-lock"><div class="table-icon">▦</div><div><strong>Stol '+esc(publicTableNumber)+' uchun buyurtma</strong><span>Stol raqami QR-kod orqali avtomatik biriktirildi</span></div></div>':((r.tables||[]).length?'<div class="field"><label>Stol raqami <span class="muted">(ixtiyoriy)</span></label><select name="tableNumber" onchange="publicSetTable(this.value,'+callArg(code)+')"><option value="">Stolsiz / olib ketish</option>'+(r.tables||[]).map(t=>'<option value="'+esc(t.number)+'" '+(String(t.number)===String(publicTableNumber)?'selected':'')+'>Stol '+esc(t.number)+'</option>').join('')+'</select></div>':'') )+'<div class="public-checkout-fields"><div class="field"><label>Ismingiz</label><input name="customerName" required maxlength="60" autocomplete="name" placeholder="Ism familiyangiz"></div><div class="field"><label>Telefon raqami <span class="muted">(ixtiyoriy)</span></label><input name="phone" type="tel" inputmode="numeric" maxlength="12" autocomplete="tel-national" placeholder="998901234567"></div></div><div id="publicFormError" class="public-form-error" role="alert"></div><button class="full public-submit" '+(!cart.length?'disabled':'')+'>Buyurtmani yuborish <span>→</span></button><p class="hint">Ismga faqat harflar, telefon raqamiga faqat raqam kiriting.</p></form></aside></div></div>';
  const customerNameInput=$('#publicOrderForm [name="customerName"]'),phoneInput=$('#publicOrderForm [name="phone"]');
  customerNameInput.addEventListener('input',()=>{customerNameInput.value=customerNameInput.value.replace(/[^\p{L} ]/gu,'').replace(/ {2,}/g,' ').replace(/^ /,'')});
  phoneInput.addEventListener('input',()=>{phoneInput.value=phoneInput.value.replace(/\D/g,'').slice(0,12)});
