@@ -78,7 +78,7 @@ function routes(r){
     return '<div class="step"><b>'+(i+1)+'.</b> '+esc(name)+' <button class="ghost" style="padding:3px 7px" onclick="moveWorkflow(\''+r.id+'\',\''+selected+'\','+i+',-1)" '+(i===0?'disabled':'')+'>↑</button><button class="ghost" style="padding:3px 7px" onclick="moveWorkflow(\''+r.id+'\',\''+selected+'\','+i+',1)" '+(i===stages.length-1?'disabled':'')+'>↓</button><button class="danger" style="padding:3px 7px" onclick="removeWorkflow(\''+r.id+'\',\''+selected+'\','+i+')">×</button></div><span class="arrow">→</span>';
   }).join('');
   const tabs=cats.map(c=>'<button class="'+(c.id===selected?'active':'')+'" onclick="selectWorkflowCategory(\''+r.id+'\',\''+c.id+'\')">'+esc(c.name)+'</button>').join('');
-  const content='<div class="card"><h2>Menyu turkumlari bo‘yicha ish jarayoni</h2><p class="muted">Har bir menyu turkumiga alohida yo‘nalish belgilang. Shu turkumdagi barcha mahsulotlar bir xil ish jarayonidan foydalanadi. Bir ish turkumini ketma-ketlikda bir necha marta qo‘shish mumkin.</p><div class="tabs">'+tabs+'</div><div class="notice"><b>'+esc(cat.name)+'</b> turkumi uchun ish jarayoni</div><div class="route">'+(display||'<span class="muted">Bu turkum uchun hali ish jarayoni belgilanmagan.</span>')+'<div class="step" style="border-color:#28644f;background:#123326"><b>✓</b> Mijoz ekrani</div></div><div class="row"><select id="workflowAdd" style="background:#0c1527;color:white;border:1px solid var(--line);padding:11px;border-radius:10px;min-width:210px">'+r.stations.map(st=>'<option value="station:'+st.id+'">'+esc(st.name)+'</option>').join('')+'</select><button onclick="addWorkflowStage(\''+r.id+'\',\''+selected+'\')" '+(!r.stations.length?'disabled':'')+'>＋ Bosqich qo‘shish</button><button class="secondary" onclick="saveWorkflow(\''+r.id+'\',\''+selected+'\')">Saqlash</button></div><p class="hint">Mijoz ekrani doimiy yakuniy bosqich. Mahsulot qaysi menyu turkumiga tegishli bo‘lsa, shu turkumning yo‘nalishi bo‘yicha harakatlanadi.</p></div><div class="card" style="margin-top:14px"><h3>'+esc(cat.name)+' — yo‘nalish ko‘rinishi</h3><div class="route">'+(display||'<span class="muted">Ish turkumlari ulanmagan.</span>')+'<div class="step" style="border-color:#28644f;background:#123326">Mijoz ekrani</div></div></div>';
+  const content='<div class="card"><h2>Menyu turkumlari bo‘yicha ish jarayoni</h2><p class="muted">Har bir menyu turkumiga alohida yo‘nalish belgilang. Shu turkumdagi barcha mahsulotlar bir xil ish jarayonidan foydalanadi. Bir ish turkumini ketma-ketlikda bir necha marta qo‘shish mumkin.</p><div class="tabs">'+tabs+'</div><div class="notice"><b>'+esc(cat.name)+'</b> turkumi uchun ish jarayoni</div><div class="route">'+(display||'<span class="muted">Bu turkum uchun hali ish jarayoni belgilanmagan.</span>')+'<div class="step" style="border-color:#28644f;background:#123326"><b>✓</b> Mijoz ekrani</div></div><div class="row"><select id="workflowAdd" style="background:#0c1527;color:white;border:1px solid var(--line);padding:11px;border-radius:10px;min-width:210px">'+r.stations.map(st=>'<option value="station:'+st.id+'">'+esc(st.name)+'</option>').join('')+'</select><button onclick="addWorkflowStage(\''+r.id+'\',\''+selected+'\')" '+(!r.stations.length?'disabled':'')+'>＋ Bosqich qo‘shish</button><button class="secondary" onclick="saveWorkflow(\''+r.id+'\',\''+selected+'\')">Saqlash</button></div><p class="hint">Mijoz ekrani doimiy yakuniy bosqich. Bir xil ish turkumi yo‘nalishda takrorlansa, birinchi uchrashuv kutish nuqtasi bo‘ladi: buyurtma shu ekranda qoladi va oraliq bosqichlarga ham yuboriladi. Oraliq ishlar tugagach, shu ish turkumi buyurtmani keyingi bosqichga chiqaradi.</p></div><div class="card" style="margin-top:14px"><h3>'+esc(cat.name)+' — yo‘nalish ko‘rinishi</h3><div class="route">'+(display||'<span class="muted">Ish turkumlari ulanmagan.</span>')+'<div class="step" style="border-color:#28644f;background:#123326">Mijoz ekrani</div></div></div>';
   rpage(r,'Ish jarayoni',content,'/restaurant/'+r.id+'/routes');
 }
 function selectWorkflowCategory(rid,cid){selectedRouteCategory[rid]=cid;routes(restaurant(rid))}
@@ -116,26 +116,54 @@ function staffTop(r,s,code,caption){
  return '<div class="top"><div class="brand"><div class="logo">F</div><div>FOOD <div class="muted small">'+esc(r.name)+' · '+esc(caption)+'</div></div></div><div class="right"><span class="muted small">'+esc(s.name)+'</span><button class="secondary" onclick="go(\\'/staff/'+code+'\\')">Chiqish</button></div></div>';
 }
 function stationScreen(r,s,code){
- const st=r.stations.find(x=>x.id===s.stationId),orders=ensureOrders(r),stationName=st?.name||'Ish turkumi';
+ const st=r.stations.find(x=>x.id===s.stationId),orders=ensureOrders(r),stationName=st?.name||'Ish turkumi',stationKey='station:'+s.stationId;
  const tasks=[];
  orders.forEach(o=>(o.items||[]).forEach((it,idx)=>{
-   const stages=workflowStages(r,it.categoryId),current=stages[it.stageIndex];
-   if(current==='station:'+s.stationId&&!it.done)tasks.push({o,it,idx,stages});
+  const stages=workflowStages(r,it.categoryId);if(it.done)return;
+  const current=it.stageIndex,active=stages[current];
+  if(active===stationKey){
+   const returnIndex=stages.findIndex((x,i)=>i>current&&x===stationKey);
+   if(returnIndex>current)tasks.push({o,it,idx,stages,mode:'hold',returnIndex,originIndex:current,locked:false});
+   else tasks.push({o,it,idx,stages,mode:'work'});
+   return;
+  }
+  // Takrorlangan ish joyi: buyurtma shu yerda kutadi, oraliq bosqichlarda esa nusxasi ish bajarish uchun ko‘rinadi.
+  for(let i=0;i<current;i++){
+   if(stages[i]!==stationKey)continue;
+   const returnIndex=stages.findIndex((x,j)=>j>i&&x===stationKey);
+   if(returnIndex>i&&current<=returnIndex){tasks.push({o,it,idx,stages,mode:'hold',returnIndex,originIndex:i,locked:current<returnIndex});return}
+  }
  }));
  const cards=tasks.map(t=>{
-  const started=!!t.it.started,cat=r.categories.find(c=>c.id===t.it.categoryId);
-  return '<div class="card" style="border-left:4px solid '+(started?'#f2b85b':'#5b8def')+'"><div class="headrow"><div><span class="pill">'+esc(t.o.number)+'</span> <span class="pill">'+esc(cat?.name||'Menyu')+'</span><h2 style="margin:10px 0 4px">'+esc(t.it.name)+'</h2><div class="muted small">Soni: '+t.it.qty+' · '+esc(t.o.createdAt)+'</div>'+(t.it.note?'<p class="muted">'+esc(t.it.note)+'</p>':'')+'</div><span class="pill '+(started?'warn':'good')+'">'+(started?'Tayyorlanmoqda':'Navbatda')+'</span></div><button onclick="advanceTask(\\''+r.id+'\\',\\''+t.o.id+'\\','+t.idx+')" '+(!started?'':'')+'>'+(started?'Tayyor — keyingi bosqichga':'Ishni boshlash')+'</button></div>';
+  const cat=r.categories.find(c=>c.id===t.it.categoryId),started=!!t.it.started;
+  const held=t.mode==='hold',locked=!!t.locked,ready=held&&!locked;
+  const status=locked?'Oraliq ishlar bajarilmoqda':ready?'Qayta qabul qilish mumkin':started?'Ish bajarilmoqda':'Navbatda';
+  const color=locked?'#8a6b36':ready?'#31c48d':started?'#f2b85b':'#5b8def';
+  const action=held
+   ?'<button '+(locked?'disabled':'')+' onclick="advanceTask(\\''+r.id+'\\',\\''+t.o.id+'\\','+t.idx+',\\'release\\')">'+(locked?'Boshqa ish joyi yakunlanishini kuting':'Qabul qilish va keyingi bosqichga chiqarish')+'</button>'
+   :'<button onclick="advanceTask(\\''+r.id+'\\',\\''+t.o.id+'\\','+t.idx+')">'+(started?'Tayyor — keyingi bosqichga':'Ishni boshlash')+'</button>';
+  const detail=held?'<p class="hint">'+(locked?'Buyurtma bu oynada saqlanadi. Oraliqdagi ish joyi yakunlamaguncha chiqarib bo‘lmaydi.':'Oraliqdagi ish joyi ishni yakunladi. Endi buyurtmani keyingi bosqichga chiqarishingiz mumkin.')+'</p>':'';
+  return '<div class="card" style="border-left:4px solid '+color+'"><div class="headrow"><div><span class="pill">'+esc(t.o.number)+'</span> <span class="pill">'+esc(cat?.name||'Menyu')+'</span><h2 style="margin:10px 0 4px">'+esc(t.it.name)+'</h2><div class="muted small">Soni: '+t.it.qty+' · '+esc(t.o.createdAt)+'</div>'+(t.it.note?'<p class="muted">'+esc(t.it.note)+'</p>':'')+'</div><span class="pill '+(locked?'warn':ready?'good':started?'warn':'')+'">'+status+'</span></div>'+detail+action+'</div>';
  }).join('')||'<div class="empty"><h2>Hozircha buyurtma yo‘q</h2><p>Sizga biriktirilgan ish turkumiga kelgan mahsulotlar shu yerda ko‘rinadi.</p></div>';
  const done=orders.reduce((n,o)=>n+(o.items||[]).filter(i=>i.done).length,0);
- $('#app').innerHTML='<div class="shell">'+staffTop(r,s,code,stationName)+'<div class="headrow"><div><h1>'+esc(stationName)+'</h1><p class="muted">Sizga biriktirilgan ish oynasi · Faqat shu ish joyiga kelgan mahsulotlar</p></div><span class="pill good">Tayyorlangan: '+done+'</span></div><div class="list">'+cards+'</div><div class="notice">Mahsulotlar menyu turkumiga biriktirilgan ish jarayoni bo‘yicha alohida harakatlanadi. Buyurtmadagi boshqa mahsulotlar o‘z yo‘nalishida davom etadi.</div></div>';
+ $('#app').innerHTML='<div class="shell">'+staffTop(r,s,code,stationName)+'<div class="headrow"><div><h1>'+esc(stationName)+'</h1><p class="muted">Sizga biriktirilgan ish oynasi · Kutayotgan buyurtmalar ham shu oynada saqlanadi</p></div><span class="pill good">Tayyorlangan: '+done+'</span></div><div class="list">'+cards+'</div><div class="notice">Takrorlangan ish turkumi avtomatik kutish nuqtasi hisoblanadi: buyurtma shu ekranda qoladi, oraliq ish joyiga ham yuboriladi va oraliq bosqich yakunlanmaguncha chiqarilmaydi.</div></div>';
 }
-function advanceTask(rid,oid,index){
+function advanceTask(rid,oid,index,mode){
  const r=restaurant(rid),o=ensureOrders(r).find(x=>x.id===oid),it=o?.items?.[index];if(!it)return;
- const stages=workflowStages(r,it.categoryId);
- if(!it.started){it.started=true;save();let s=JSON.parse(sessionStorage.getItem('food_staff_session')||'null');if(s)stationScreen(r,s.staff,s.code);return}
- it.started=false;it.stageIndex++;
- if(it.stageIndex>=stages.length){it.done=true;it.readyAt=new Date().toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'})}
- save();let s=JSON.parse(sessionStorage.getItem('food_staff_session')||'null');if(s)stationScreen(r,s.staff,s.code);
+ const stages=workflowStages(r,it.categoryId),session=JSON.parse(sessionStorage.getItem('food_staff_session')||'null');
+ if(mode==='release'){
+  const stationKey='station:'+session?.staff?.stationId;
+  const current=it.stageIndex;
+  let origin=-1,ret=-1;
+  for(let i=0;i<current;i++){if(stages[i]===stationKey){const j=stages.findIndex((x,k)=>k>i&&x===stationKey);if(j>=current){origin=i;ret=j;break}}}
+  if(origin<0||ret!==current){alert('Oraliqdagi ish hali yakunlanmagan.');return}
+  it.started=false;it.stageIndex=ret+1;
+ }else{
+  if(!it.started){it.started=true;save();if(session)stationScreen(r,session.staff,session.code);return}
+  it.started=false;it.stageIndex++;
+  if(it.stageIndex>=stages.length){it.done=true;it.readyAt=new Date().toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'})}
+ }
+ save();if(session)stationScreen(r,session.staff,session.code);
 }
 let cashierCategory={},cashierCart={},cashierTab={};
 function cashierScreen(r,s,code){
