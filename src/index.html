@@ -121,8 +121,11 @@ function stationScreen(r,s,code){
   const stages=workflowStages(r,it.categoryId);if(it.done)return;
   const current=it.stageIndex,active=stages[current];
   if(active===stationKey){
+   const prior=stages.findIndex((x,i)=>i<current&&x===stationKey&&stages.findIndex((y,j)=>j>i&&y===stationKey)===current);
+   if(prior>=0){tasks.push({o,it,idx,stages,mode:'hold',returnIndex:current,locked:false});return}
    const ret=stages.findIndex((x,i)=>i>current&&x===stationKey);
-   tasks.push({o,it,idx,stages,mode:ret>current?'hold':'work',returnIndex:ret,locked:false});return;
+   if(ret>current){tasks.push({o,it,idx,stages,mode:'hold',returnIndex:ret,locked:true});return}
+   tasks.push({o,it,idx,stages,mode:'work'});return;
   }
   for(let i=0;i<current;i++){
    if(stages[i]!==stationKey)continue;
