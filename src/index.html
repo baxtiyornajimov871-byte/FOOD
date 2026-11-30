@@ -313,6 +313,11 @@ body:has(.public-page){background:#f4f0e8!important;color:#29352e}
  box-shadow:0 3px 9px #293b300c!important;
 }
 
+
+/* Fix duplicate add symbol: keep the explicit product + control only */
+.public-product .price:after{content:none!important;display:none!important}
+.public-product-add{display:grid;place-items:center;width:27px;height:27px;flex:0 0 27px;border-radius:9px;background:#e8eee5;color:#315b3c;font-size:20px;font-weight:700;line-height:1}
+.public-product:hover .public-product-add{background:#dce8d8;color:#244a30}
 </style></head><body><div id="app"></div><div id="modal" class="modal"><div class="modalbox" id="modalbox"></div></div>
 <script>
 const KEY='food_control_demo_v3';
