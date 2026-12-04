@@ -228,19 +228,8 @@ function notifyListeners(restaurantId?: string | null): void {
 
 function startSseIfNeeded(): void {
   if (typeof window === 'undefined') return;
-  if (!eventSource && typeof EventSource !== 'undefined') {
-    eventSource = new EventSource('/api/events');
-    eventSource.onmessage = (ev) => {
-      try {
-        const parsed = JSON.parse(ev.data) as { type?: string; restaurantId?: string | null };
-        if (parsed.type === 'sync') {
-          notifyListeners(parsed.restaurantId);
-        }
-      } catch {
-        // Ignore malformed SSE payload
-      }
-    };
-  }
+  // The legacy FOOD Edge Function does not expose an SSE endpoint.
+  // Polling below is the compatibility transport until the unified realtime API is ready.
   if (pollTimer === null) {
     pollTimer = window.setInterval(() => {
       notifyListeners(null);
