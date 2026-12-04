@@ -49,3 +49,14 @@ A READY Vercel deployment currently proves only that the frontend bundle built. 
 - Added the source `BackButton` component and navigation history helper required by the panel.
 - Existing target API/service methods are retained; this UI sync does not migrate legacy FOOD accounts or production data.
 - Preview deployment must be checked for build status; API runtime and persistence remain separate unfinished work.
+
+
+## Legacy FOOD compatibility bridge (2026-12-04)
+- src/lib/api.ts now routes the new Super Admin authentication and management requests through the existing Supabase food-api Edge Function instead of missing /api/* endpoints.
+- Existing Super Admin and restaurant-admin credentials are checked by the legacy login action; the bridge does not replace or reset existing passwords.
+- Super Admin overview, admin create/update/pause, restaurant pause/limits are mapped to the legacy food_app_state JSON state.
+- Delete actions are intentionally implemented as pause/archive operations so existing accounts, restaurants, menus, tables and order history are not removed.
+- The legacy state was inspected read-only: 2 admin records and 1 restaurant record; food_sessions contained 11 session rows at inspection time. No database rows were deleted or overwritten during inspection.
+- The legacy schema contains an admin password field. The compatibility bridge preserves the old login behavior; password hashing/security migration remains a separate required step.
+- Super Admin data refresh currently uses polling because the legacy Edge Function has no SSE endpoint.
+- This bridge is scoped to Super Admin and authentication routes. Other new-app API routes (restaurant operations, staff, orders, inventory, etc.) still need compatibility work.
