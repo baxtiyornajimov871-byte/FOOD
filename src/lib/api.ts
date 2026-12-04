@@ -206,7 +206,32 @@ async function legacyApiFetch<T>(path: string, options: { method?: string; body?
 }
 
 export async function apiFetch<T>(path: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
-  return legacyApiFetch<T>(path, options);
+  try {
+    return await legacyApiFetch<T>(path, options);
+  } catch (error) {
+    const isUnmapped = error instanceof Error && error.message.startsWith('Ushbu API hali eski FOOD tizimiga ulanmagan: ');
+    if (!isUnmapped) throw error;
+
+    // Keep the regular API transport available for routes that are migrated later.
+    const token = getSessionToken();
+    const headers: Record<string, string> = {};
+    if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+    if (token) headers.Authorization = 'Bearer ' + token;
+    const response = await fetch(path, {
+      method: options.method || (options.body !== undefined ? 'POST' : 'GET'),
+      headers,
+      credentials: 'include',
+      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+    });
+    const text = await response.text();
+    let data: Record<string, unknown> = {};
+    if (text) { try { data = JSON.parse(text) as Record<string, unknown>; } catch { data = {}; } }
+    if (!response.ok) {
+      const message = typeof data.error === 'string' && data.error ? data.error : 'So‘rovda xatolik (' + response.status + ')';
+      throw new Error(message);
+    }
+    return data as T;
+  }
 }
 
 // --- Real-Time SSE + Fallback Sync Hub ---
